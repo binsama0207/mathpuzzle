@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>수식 신호등 - 실시간 9자리 수식 대전</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Noto+Sans+KR:wght@400;500;700;800&family=STIX+Two+Text:wght@700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+  <!-- PeerJS (GitHub Pages 무서버 P2P 온라인 대전용) -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- 상단 바 (방 입장 시 표시) -->
+    <header id="room-header" class="room-header hidden">
+      <div class="header-left">
+        <span class="brand-title">수식 신호등</span>
+        <div class="room-code-pill">
+          <span>방 코드 <strong id="header-room-code">----</strong></span>
+          <button id="btn-copy-code" class="icon-btn" type="button" title="방 코드 복사">📋</button>
+          <button id="btn-copy-link" class="mini-btn" type="button" title="초대 링크 복사">링크 복사</button>
+        </div>
+      </div>
+      <div class="header-right">
+        <div id="opponent-badge" class="player-badge opponent-badge">
+          <span class="crown">👑</span>
+          <span id="header-opp-name">대기 중</span>
+          <span id="header-opp-status" class="conn-text">(대기 중)</span>
+        </div>
+        <div class="player-badge my-badge">
+          <span id="header-my-name">나</span>
+        </div>
+        <button id="btn-forfeit" class="action-btn danger-outline hidden" type="button">기권</button>
+        <button id="btn-leave" class="action-btn" type="button">나가기</button>
+      </div>
+    </header>
+
+    <!-- 로비 화면 -->
+    <main id="lobby-view" class="lobby-view">
+      <div class="lobby-card">
+        <div class="lobby-hero">
+          <div class="demo-tiles" aria-hidden="true">
+            <span class="tile tile-green">1</span>
+            <span class="tile tile-green">0</span>
+            <span class="tile tile-yellow">^</span>
+            <span class="tile tile-green">2</span>
+            <span class="tile tile-red">-</span>
+            <span class="tile tile-green">3</span>
+            <span class="tile tile-green">=</span>
+            <span class="tile tile-yellow">9</span>
+            <span class="tile tile-green">7</span>
+          </div>
+          <h1>수식 신호등</h1>
+          <p class="subtitle">
+            9칸의 올바른 수식을 숨기고, 초록·노랑·빨강 단서로 상대의 수식을 먼저 맞히는 실시간 대전
+          </p>
+          <div id="mode-badge" class="mode-badge">P2P 실시간 모드</div>
+        </div>
+
+        <div class="nickname-row">
+          <label for="input-nickname">닉네임</label>
+          <input
+            id="input-nickname"
+            type="text"
+            maxlength="12"
+            placeholder="닉네임을 입력하세요"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="lobby-actions">
+          <div class="action-panel">
+            <h2>새 방 만들기</h2>
+            <p>4자리 방 코드를 생성해 친구를 초대합니다.</p>
+            <button id="btn-create-room" class="primary-btn" type="button">방 개설하기</button>
+          </div>
+
+          <div class="action-panel">
+            <h2>방 코드로 입장</h2>
+            <div class="join-row">
+              <input
+                id="input-room-code"
+                type="text"
+                maxlength="6"
+                placeholder="예: 6EEW"
+                autocomplete="off"
+              />
+              <button id="btn-join-room" class="secondary-btn" type="button">입장</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bot-row">
+          <button id="btn-play-bot" class="bot-btn" type="button">
+            🤖 혼자 연습하기 (AI 봇과 실시간 대전)
+          </button>
+        </div>
+
+        <details class="rules-box">
+          <summary>게임 규칙 보기</summary>
+          <ul>
+            <li><strong>정답 수식 설정:</strong> 숫자(<code>0~9</code>)와 기호(<code>+ - × ÷ ^ =</code>)를 조합해 <strong>정확히 9자리</strong>의 올바른 등식을 만듭니다. (예: <code>10^2-3=97</code>, <code>45=9×2+27</code>)</li>
+            <li><strong>자유 추리:</strong> 추리할 때는 등식이 성립하지 않아도 9칸만 채우면 자유롭게 제출할 수 있습니다. (1라운드에 기호 탐색 가능!)</li>
+            <li><strong>신호등 판정:</strong> <span class="badge-green">초록</span>은 위치와 기호 일치, <span class="badge-yellow">노랑</span>은 수식에 포함되지만 위치 다름, <span class="badge-red">빨강</span>은 수식에 없음(또는 개수 초과)입니다.</li>
+            <li><strong>실시간 승리:</strong> 상대를 기다리지 않고 각자 빠르게 추리해 9칸 모두 초록불을 먼저 켜는 사람이 승리합니다!</li>
+          </ul>
+        </details>
+      </div>
+    </main>
+
+    <!-- 게임 방 화면 -->
+    <main id="room-view" class="room-view hidden">
+      <!-- 단계 표시 바 -->
+      <section class="phase-bar">
+        <span id="phase-label">대기 중</span>
+        <span id="phase-sub" class="phase-sub"></span>
+      </section>
+
+      <!-- 1) 상대 대기 화면 -->
+      <section id="waiting-panel" class="card-panel waiting-panel hidden">
+        <h2>상대방을 기다리는 중...</h2>
+        <p>아래 방 코드 또는 초대 링크를 상대에게 공유하세요.</p>
+        <div class="big-code" id="waiting-room-code">----</div>
+        <div class="waiting-btns">
+          <button id="btn-waiting-copy-code" class="secondary-btn" type="button">방 코드 복사</button>
+          <button id="btn-waiting-copy-link" class="primary-btn" type="button">초대 링크 복사</button>
+        </div>
+      </section>
+
+      <!-- 2) 정답 수식 설정 화면 -->
+      <section id="setting-panel" class="card-panel setting-panel hidden">
+        <div class="setting-header">
+          <div>
+            <h2>내 정답 수식 설정 (9자리)</h2>
+            <p class="muted">상대방이 맞혀야 할 올바른 등식을 만드세요. (키보드 또는 아래 버튼 입력)</p>
+          </div>
+          <div id="opp-ready-pill" class="ready-pill pending">상대방 작성 중...</div>
+        </div>
+
+        <div id="secret-slots" class="slots-row secret-slots" role="group" aria-label="정답 수식 9칸"></div>
+
+        <div id="secret-validation" class="validation-msg">9자리를 입력해주세요.</div>
+
+        <div class="setting-controls">
+          <button id="btn-random-secret" class="secondary-btn" type="button">🎲 랜덤 수식</button>
+          <button id="btn-clear-secret" class="action-btn" type="button">전체 지우기</button>
+          <button id="btn-lock-secret" class="primary-btn" type="button" disabled>정답 확정하기</button>
+        </div>
+
+        <div id="setting-keypad" class="keypad"></div>
+      </section>
+
+      <!-- 3) 결과 배너 (게임 종료 시) -->
+      <section id="result-panel" class="card-panel result-panel hidden">
+        <h2 id="result-title" class="result-title">승리!</h2>
+        <p id="result-desc" class="result-desc"></p>
+        <div class="revealed-block">
+          <div id="revealed-label" class="revealed-label">상대의 정답 수식</div>
+          <div id="revealed-tiles" class="slots-row answer-reveal"></div>
+        </div>
+        <div class="rematch-row">
+          <button id="btn-rematch" class="primary-btn" type="button">다시 하기 (재대결)</button>
+          <span id="rematch-status" class="muted"></span>
+        </div>
+      </section>
+
+      <!-- 4) 실시간 대전 보드 (PLAYING / FINISHED) -->
+      <section id="arena-panel" class="arena-grid hidden">
+        <!-- 왼쪽: 내 추리 -->
+        <div class="card-panel board-card">
+          <div class="board-title">
+            내 추리 <span class="arrow">→</span> <span id="my-target-name">상대의 수식</span>
+          </div>
+
+          <div id="my-history" class="guess-history"></div>
+
+          <!-- 활성 입력 줄 (PLAYING 중에만 표시) -->
+          <div id="guess-input-area" class="guess-input-area">
+            <div class="guess-row active-guess-row">
+              <span id="next-round-num" class="round-num">1</span>
+              <div id="guess-slots" class="slots-row guess-slots"></div>
+            </div>
+            <div class="guess-submit-row">
+              <span class="hint-text">자유롭게 9칸을 채워 제출하세요 (Enter)</span>
+              <button id="btn-submit-guess" class="primary-btn submit-btn" type="button" disabled>제출</button>
+            </div>
+            <div id="play-keypad" class="keypad"></div>
+          </div>
+        </div>
+
+        <!-- 오른쪽: 상대의 추리 -->
+        <div class="card-panel board-card">
+          <div class="board-title">
+            <span id="opp-board-name">상대</span>의 추리 <span class="arrow">→</span> 내 수식
+          </div>
+
+          <div class="my-secret-box">
+            <div class="my-secret-label">내 정답 수식</div>
+            <div id="my-secret-display" class="slots-row answer-reveal compact"></div>
+          </div>
+
+          <div id="opp-history" class="guess-history"></div>
+          <div id="opp-empty-hint" class="empty-hint">상대방이 아직 추리를 제출하지 않았습니다.</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 토스트 알림 -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
