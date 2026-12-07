@@ -236,6 +236,30 @@ input[type='text']:focus {
   padding: 28px;
 }
 
+.lobby-top-nav {
+  margin-bottom: 14px;
+}
+
+.back-portal-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  transition: color 0.12s ease, border-color 0.12s ease;
+}
+
+.back-portal-link:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
 .lobby-hero {
   text-align: center;
   margin-bottom: 24px;

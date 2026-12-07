@@ -6,7 +6,7 @@ import {
   gradeGuess,
   validateGuessInput,
   validateSecretEquation,
-} from '../js/math-engine.js';
+} from '../games/equation-traffic-light/js/math-engine.js';
 
 test('validates correct 9-character equations', () => {
   const validCases = [

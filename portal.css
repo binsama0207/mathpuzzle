@@ -1,0 +1,274 @@
+:root {
+  --bg: #121417;
+  --surface: #181b20;
+  --surface-2: #20242b;
+  --border: #2c313c;
+  --text: #eef1f6;
+  --muted: #8b949e;
+  --accent: #f2c94c;
+  --green: #2ea043;
+  --green-bright: #3fb950;
+  --yellow: #d29922;
+  --red: #d93f3b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at top center, #1b2028 0%, var(--bg) 55%);
+  color: var(--text);
+  font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.5;
+}
+
+.portal-shell {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 28px 20px 40px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.portal-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 28px;
+}
+
+.portal-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent), #e09f24);
+  color: #14161a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'STIX Two Text', serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  box-shadow: 0 6px 20px rgba(242, 201, 76, 0.22);
+}
+
+.portal-brand h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+
+.portal-brand p {
+  margin: 2px 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.count-pill {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+main {
+  flex: 1;
+}
+
+.intro-banner {
+  margin-bottom: 22px;
+}
+
+.intro-text h2 {
+  margin: 0 0 4px;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.intro-text p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 18px;
+}
+
+.game-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+a.game-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+.game-card.coming-soon {
+  border-style: dashed;
+  opacity: 0.72;
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.status-badge {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.status-badge.live {
+  background: rgba(46, 160, 67, 0.16);
+  color: var(--green-bright);
+  border: 1px solid rgba(63, 185, 80, 0.45);
+}
+
+.status-badge.soon {
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.tag-list {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tag {
+  font-size: 0.75rem;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.card-preview {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 5px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.mini-tile {
+  aspect-ratio: 1 / 1.08;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'STIX Two Text', 'JetBrains Mono', serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #fff;
+}
+
+.mini-tile.green {
+  background: var(--green);
+}
+
+.mini-tile.yellow {
+  background: var(--yellow);
+}
+
+.mini-tile.red {
+  background: var(--red);
+}
+
+.card-preview.placeholder {
+  grid-template-columns: repeat(5, 1fr);
+  place-items: center;
+  min-height: 58px;
+  color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.card-body h3 {
+  margin: 0 0 6px;
+  font-size: 1.28rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.game-card.coming-soon .card-body h3 {
+  color: var(--text);
+}
+
+.card-body p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.card-footer {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.cta-text {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+a.game-card:hover .cta-text {
+  color: var(--accent);
+}
+
+.game-card.coming-soon .cta-text {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.portal-footer {
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
